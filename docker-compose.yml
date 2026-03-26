@@ -1,0 +1,104 @@
+services:
+
+  sftp:
+    image: atmoz/sftp
+    ports:
+      - "2222:22"
+    command: bankuser:password:::upload
+    volumes:
+      - ./testdata:/home/bankuser/upload
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: rabbitmq-diagnostics ping
+      interval: 10s
+      retries: 5
+
+  postgres:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ledger
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: pg_isready -U postgres
+      interval: 10s
+      retries: 5
+
+  seq:
+    image: datalust/seq
+    ports:
+      - "8081:80"
+      - "5341:5341"
+    environment:
+      ACCEPT_EULA: Y
+      SEQ_FIRSTRUN_ADMINPASSWORD: password
+
+  ledger-api:
+    build: ./SftpPipe.LedgerApi
+    ports:
+      - "5050:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Database=ledger;Username=postgres;Password=postgres
+      Seq__Url: http://seq:5341
+
+  sftp-poller:
+    build: ./SftpPipe.Workers.SftpPoller
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      Sftp__Host: sftp
+      Sftp__Port: 22
+      Sftp__User: bankuser
+      Sftp__Pass: password
+      Sftp__Path: /upload
+      RabbitMq__Host: rabbitmq
+      Seq__Url: http://seq:5341
+
+  transform-worker:
+    build: ./SftpPipe.Workers.TransformWorker
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      Sftp__Host: sftp
+      Sftp__Port: 22
+      Sftp__User: bankuser
+      Sftp__Pass: password
+      RabbitMq__Host: rabbitmq
+      ConnectionStrings__Postgres: Host=postgres;Database=ledger;Username=postgres;Password=postgres
+      Seq__Url: http://seq:5341
+
+  ledger-worker:
+    build: ./SftpPipe.Workers.LedgerWorker
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      RabbitMq__Host: rabbitmq
+      LedgerApi__BaseUrl: http://ledger-api:8080
+      ConnectionStrings__Postgres: Host=postgres;Database=ledger;Username=postgres;Password=postgres
+      Seq__Url: http://seq:5341
+
+volumes:
+  pgdata:

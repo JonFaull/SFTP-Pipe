@@ -1,0 +1,23 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "SftpPipe.Workers.SftpPoller\\SftpPipe.Workers.SftpPoller.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "SftpPipe.Workers.TransformWorker\\SftpPipe.Workers.TransformWorker.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "SftpPipe.Workers.LedgerWorker\\SftpPipe.Workers.LedgerWorker.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "SftpPipe.LedgerApi\\SftpPipe.LedgerApi.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="SftpPipe.Adapters.BankA/SftpPipe.Adapters.BankA.csproj" />
+  <Project Path="SftpPipe.Core/SftpPipe.Core.csproj" />
+  <Project Path="SftpPipe.LedgerApi/SftpPipe.LedgerApi.csproj" />
+  <Project Path="SftpPipe.Tests.Unit/SftpPipe.Tests.Unit.csproj" />
+  <Project Path="SftpPipe.Workers.LedgerWorker/SftpPipe.Workers.LedgerWorker.csproj" />
+  <Project Path="SftpPipe.Workers.SftpPoller/SftpPipe.Workers.SftpPoller.csproj" />
+  <Project Path="SftpPipe.Workers.TransformWorker/SftpPipe.Workers.TransformWorker.csproj" />
+</Solution>
